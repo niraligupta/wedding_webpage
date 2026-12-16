@@ -13,7 +13,7 @@ export default function Gallery({ start }) {
   const [tab, setTab] = useState(tabs.some((t) => t.id === start) ? start : "haldi");
   const [state, setState] = useState({ status: "loading", photos: [] });
   const [shown, setShown] = useState(PAGE);
-  const [picked, setPicked] = useState(null); // null: select mode band hai
+  const [picked, setPicked] = useState(null);
   const [open, setOpen] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [zip, setZip] = useState(null);

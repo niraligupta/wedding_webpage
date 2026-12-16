@@ -15,7 +15,7 @@ const mapLink = (place) => {
 export default function Home({ scenes, couple }) {
   return (
     <>
-      {/* Photo frames ki mehrab (jharokha) shape */}
+
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <clipPath id="jharokha" clipPathUnits="objectBoundingBox">
           <path d="M0 1V.36Q-.02 .22 .11 .2Q.12 .09 .27 .1Q.33 .03 .43 .05Q.48 .045 .5 0Q.52 .045 .57 .05Q.67 .03 .73 .1Q.88 .09 .89 .2Q1.02 .22 1 .36V1Z" />

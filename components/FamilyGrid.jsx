@@ -9,11 +9,17 @@ export default function FamilyGrid({ preview = false }) {
     : members;
   const Heading = preview ? "h3" : "h2";
   const cards = visible.map((m) => {
-    const src = localPhotos("family", m.photo, { exact: true })[0] || `/art/${m.art}.svg`;
+    const firstName = m.name.trim().split(/\s+/)[0];
+    const src =
+      (firstName && localPhotos("family", firstName, { exact: true })[0]) ||
+      localPhotos("family", m.photo, { exact: true })[0] ||
+      `/art/${m.art}.svg`;
     const relation = preview && m.preview ? m.preview : m.relation;
     return (
       <li key={`${m.photo}-${m.name}`}>
-        <div className="ring"><img src={src} alt="" loading="lazy" /></div>
+        <div className="ring">
+          <img src={src} alt="" loading="lazy" style={{ objectPosition: m.photoPosition }} />
+        </div>
         <Heading>{m.name || relation}</Heading>
         {m.name && <p>{relation}</p>}
       </li>

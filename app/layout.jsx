@@ -7,7 +7,6 @@ import { wedding } from "@/lib/wedding";
 export const metadata = {
   title: `${wedding.groomFirst} & ${wedding.brideFirst}'s wedding`,
   description: `${wedding.dates}, ${wedding.places}. Schedule and photos from every function.`,
-  // Family ki website Google search mein na aaye.
   robots: { index: false, follow: false },
 };
 

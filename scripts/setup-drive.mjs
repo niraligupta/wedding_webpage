@@ -1,5 +1,4 @@
-// Ek baar chalana hai: Google login karata hai, Drive mein folders banata hai,
-// aur saari values .env.local mein likh deta hai.
+
 import http from "node:http";
 import { drives } from "../lib/drive-folders.mjs";
 import fs from "node:fs";

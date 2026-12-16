@@ -14,7 +14,7 @@ export default function CoupleSlider({ slides }) {
                 <img
                   key={`${i}-${s.src}`}
                   src={s.src}
-                  className={s.role === "Better Together" ? "together" : undefined}
+                  className={s.isTogether ? "together" : undefined}
                   alt={i === index ? s.name : ""}
                 />
               ))}
