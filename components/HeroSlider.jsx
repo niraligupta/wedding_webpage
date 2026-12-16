@@ -12,7 +12,7 @@ export default function HeroSlider({ scenes }) {
         <div>
           <p className="invitation">Join us in celebrating the wedding of</p>
           <h1><span>{wedding.groomFirst}</span> <span>&amp; {wedding.brideFirst}</span></h1>
-          <p className="hero-tagline">Two Hearts, One Beautiful Journey</p>
+          <p className="hero-tagline">Two Hearts, One Beautiful Journey 💕</p>
           <p className="lead">{wedding.dates}</p>
           <div className="now" aria-live={playing ? "off" : "polite"}>
             <h2>{now.name}</h2>
