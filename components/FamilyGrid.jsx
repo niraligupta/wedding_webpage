@@ -21,7 +21,7 @@ export default function FamilyGrid({ preview = false }) {
   });
   if (preview) return <ul className="people preview">{cards}</ul>;
   const groups = visible.map((m) =>
-    ["father", "mother", "uncle", "aunt"].includes(m.photo) ? "parents" : "siblings"
+    m.group ?? (["father", "mother", "uncle", "aunt"].includes(m.photo) ? "parents" : "siblings")
   );
   return <FamilyTabs groups={groups}>{cards}</FamilyTabs>;
 }

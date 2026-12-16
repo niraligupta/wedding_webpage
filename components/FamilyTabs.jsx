@@ -6,6 +6,7 @@ const filters = [
   ["all", "All"],
   ["parents", "Parents"],
   ["siblings", "Brothers & Sisters"],
+  ["nephews-nieces", "Nephews & Nieces"],
 ];
 
 export default function FamilyTabs({ groups, children }) {
