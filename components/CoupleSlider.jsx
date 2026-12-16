@@ -12,7 +12,7 @@ export default function CoupleSlider({ slides }) {
             <div className="track" style={{ transform: `translateX(-${index * 100}%)` }}>
               {slides.map((s, i) => (
                 <img
-                  key={s.src}
+                  key={`${i}-${s.src}`}
                   src={s.src}
                   className={s.role === "Together" ? "together" : undefined}
                   alt={i === index ? s.name : ""}
