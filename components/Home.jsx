@@ -58,11 +58,11 @@ export default function Home({ scenes, couple }) {
                       {e.place && (
                         <>
                           <dl>
-                            <div><dt>{e.id === "wedding" ? "Venue" : "Place"}</dt><dd>{e.place}</dd></div>
+                            <div><dt>{e.mapUrl || e.mapAddress ? "Venue" : "Place"}</dt><dd>{e.place}</dd></div>
                             {e.nearestLocation && <div><dt>Nearest location</dt><dd>{e.nearestLocation}</dd></div>}
                             {e.station && <div><dt>Nearest railway station</dt><dd>{e.station}</dd></div>}
                           </dl>
-                          <a className="button" href={mapLink(e.mapAddress || e.place)} target="_blank" rel="noreferrer">Open in Maps</a>
+                          <a className="button" href={e.mapUrl || mapLink(e.mapAddress || e.place)} target="_blank" rel="noreferrer">Open in Maps</a>
                         </>
                       )}
                     </div>
