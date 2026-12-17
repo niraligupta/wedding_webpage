@@ -55,6 +55,7 @@ export default function Home({ scenes, couple }) {
                     <img src={scenes[e.id]} alt="" loading="lazy" />
                     <div>
                       <h3>{e.name}</h3>
+                      <p><strong>{e.time}</strong></p>
                       {e.place && (
                         <>
                           <dl>

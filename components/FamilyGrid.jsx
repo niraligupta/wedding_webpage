@@ -9,7 +9,7 @@ export default function FamilyGrid({ preview = false }) {
     : members;
   const Heading = preview ? "h3" : "h2";
   const cards = visible.map((m) => {
-    const firstName = m.name.trim().split(/\s+/)[0];
+    const firstName = m.useFirstName !== false && m.name.trim().split(/\s+/)[0];
     const src =
       (firstName && localPhotos("family", firstName, { exact: true })[0]) ||
       localPhotos("family", m.photo, { exact: true })[0] ||

@@ -142,7 +142,7 @@ export default function Gallery({ start }) {
             <h3>No {fn ? `${fn.name} ` : ""}photos or videos yet</h3>
             <p>
               {fn
-                ? `The function is on ${fn.day} ${fn.month}. Its photos and videos will appear here.`
+                ? `The function is on ${fn.day} ${fn.month} at ${fn.time}. Its photos and videos will appear here.`
                 : "Photos and videos from every function will appear here once the celebrations begin."}
             </p>
           </div>
