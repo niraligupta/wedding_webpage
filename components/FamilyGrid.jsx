@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { family } from "@/lib/wedding";
 import { localPhotos } from "@/lib/local-photos";
 import FamilyTabs from "./FamilyTabs";
@@ -19,7 +20,11 @@ export default function FamilyGrid({ preview = false }) {
       <li key={`${m.photo}-${m.name}`}>
         <div className="ring">
           <div className="portrait">
-            <img src={src} alt="" loading="lazy" style={{ objectPosition: m.photoPosition }} />
+            {m.optimizePhoto ? (
+              <Image src={src} alt="" width={196} height={196} style={{ objectPosition: m.photoPosition }} />
+            ) : (
+              <img src={src} alt="" loading="lazy" style={{ objectPosition: m.photoPosition }} />
+            )}
           </div>
         </div>
         <Heading>{m.name || relation}</Heading>
