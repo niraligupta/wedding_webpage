@@ -18,7 +18,9 @@ export default function FamilyGrid({ preview = false }) {
     return (
       <li key={`${m.photo}-${m.name}`}>
         <div className="ring">
-          <img src={src} alt="" loading="lazy" style={{ objectPosition: m.photoPosition }} />
+          <div className="portrait">
+            <img src={src} alt="" loading="lazy" style={{ objectPosition: m.photoPosition }} />
+          </div>
         </div>
         <Heading>{m.name || relation}</Heading>
         {m.name && <p>{relation}</p>}
