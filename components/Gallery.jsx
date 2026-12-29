@@ -138,11 +138,15 @@ export default function Gallery({ start }) {
 
         {status === "ready" && !state.partial && photos.length === 0 && (
           <div className="note">
-            <img src={`/art/${fn ? fn.id : "wedding"}.svg`} alt="" width="150" height="150" />
+            {fn?.id === "vidai" ? (
+              <img className="doli" src="/art/scene-vidai.svg" alt="" width="120" height="152" />
+            ) : (
+              <img src={`/art/${fn ? fn.id : "wedding"}.svg`} alt="" width="150" height="150" />
+            )}
             <h3>No {fn ? `${fn.name} ` : ""}photos or videos yet</h3>
             <p>
               {fn
-                ? `The function is on ${fn.day} ${fn.month} at ${fn.time}. Its photos and videos will appear here.`
+                ? `The function is on ${fn.day} ${fn.month}${fn.time ? " at " + fn.time : ""}. Its photos and videos will appear here.`
                 : "Photos and videos from every function will appear here once the celebrations begin."}
             </p>
           </div>
