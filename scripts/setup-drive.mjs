@@ -15,6 +15,7 @@ const FOLDERS = {
   DRIVE_FOLDER_HALDI: "Haldi",
   DRIVE_FOLDER_MEHENDI: "Mehendi",
   DRIVE_FOLDER_WEDDING: "Engagement & Wedding",
+  DRIVE_FOLDER_VIDAI: "Badhu Aagman",
   DRIVE_FOLDER_SANGEET: "Sangeet",
 };
 
