@@ -14,6 +14,13 @@ export async function POST(request) {
   if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) return fail("Upload from the wedding website only.", 403);
 
   const body = await request.json().catch(() => null);
+  const code = process.env.GUEST_UPLOAD_CODE?.trim();
+  if (!code) return fail("Uploads are unavailable until the family sets an upload code.", 503);
+  if (typeof body?.code !== "string" || body.code.trim() !== code) {
+    return fail("Incorrect upload code. Please try again.", 401);
+  }
+  if (body.verifyOnly === true) return Response.json({ verified: true });
+
   const files = body?.files;
   if (!Array.isArray(files) || files.length < 1 || files.length > MAX_UPLOAD) {
     return fail(`Choose between 1 and ${MAX_UPLOAD} files.`, 400);
@@ -28,10 +35,6 @@ export async function POST(request) {
   );
   if (!valid) return fail(`Only supported photos and videos up to 2 GB each can be uploaded.`, 400);
 
-  const code = process.env.GUEST_UPLOAD_CODE?.trim();
-  if (code && String(body.code || "").trim() !== code) {
-    return fail("That upload code is not right. Check it with the family.", 401);
-  }
   const folders = foldersOf(body.function);
   if (!isConfigured() || !folders.length) {
     return fail("Photo upload is not open yet. Please try again once the celebrations begin.", 503);

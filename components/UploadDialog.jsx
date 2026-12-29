@@ -22,7 +22,8 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
   const [fn, setFn] = useState(initial);
   const [files, setFiles] = useState([]);
   const [code, setCode] = useState("");
-  const [needsCode, setNeedsCode] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
   const [finished, setFinished] = useState(0);
@@ -55,9 +56,30 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
     setError(skipped ? `${skipped} file${skipped > 1 ? "s" : ""} skipped. Only supported photos or videos up to 2 GB each can be uploaded.` : "");
   }
 
+  async function verify(event) {
+    event.preventDefault();
+    if (checking || !code.trim()) return;
+    setChecking(true);
+    setError("");
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, verifyOnly: true }),
+      });
+      const data = await res.json();
+      if (res.ok && data.verified === true) setVerified(true);
+      else setError(data.error || "Could not verify the code. Please try again.");
+    } catch {
+      setError("Could not verify the code. Check your connection and try again.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
   async function upload(event) {
     event.preventDefault();
-    if (!files.length || busy) return;
+    if (!verified || !files.length || busy) return;
     setError("");
     setProgress(0);
     const failed = [];
@@ -75,10 +97,8 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
       const res = await sessions(files);
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 401) {
-          setNeedsCode(true);
-          setError(needsCode ? data.error : "Enter the upload code shared by the family.");
-        } else setError(data.error);
+        if (res.status === 401 || res.status === 503) setVerified(false);
+        setError(data.error);
         return;
       }
 
@@ -131,11 +151,20 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
       onCancel={(e) => busy && e.preventDefault()}
       onClose={onClose}
     >
-      <form onSubmit={upload}>
+      <form onSubmit={verified ? upload : verify}>
         <h3 id="upload-title">Upload photos & videos</h3>
 
+        {!verified && (
+          <>
+            <label htmlFor="upload-code">Upload code</label>
+            <input id="upload-code" type="password" placeholder="Enter the code shared by the family"
+              value={code} readOnly={checking} autoComplete="off" required
+              onChange={(e) => { setCode(e.target.value); setError(""); }} />
+          </>
+        )}
+
         <label htmlFor="upload-function">Which function are these from?</label>
-        <select id="upload-function" value={fn} disabled={busy} onChange={(e) => setFn(e.target.value)}>
+        <select id="upload-function" value={fn} disabled={!verified || busy} onChange={(e) => setFn(e.target.value)}>
           {functions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
         </select>
 
@@ -146,20 +175,13 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
           type="file"
           accept={Object.keys(MEDIA_TYPES).map((ext) => `.${ext}`).join(",")}
           multiple
-          disabled={busy}
+          disabled={!verified || busy}
           onChange={(e) => pick(e.target.files)}
         />
         <label htmlFor="upload-files" className="drop">
           <b>{files.length ? `${files.length} file${files.length > 1 ? "s" : ""} chosen` : "Choose photos & videos"}</b>
           <span>{files.length ? "Tap to choose different ones" : `1 to ${MAX_UPLOAD} files at a time · 2 GB per file`}</span>
         </label>
-
-        {needsCode && (
-          <>
-            <label htmlFor="upload-code">Upload code</label>
-            <input id="upload-code" value={code} disabled={busy} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
-          </>
-        )}
 
         {finished > 0 && (
           <p className="ok" role="status">{finished} photo{finished > 1 ? "s" : ""} uploaded. Thank you!</p>
@@ -174,7 +196,13 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
 
         <div className="actions">
           <button type="button" className="button" disabled={busy} onClick={() => dialog.current.close()}>Close</button>
-          <button className="button solid" disabled={busy || !files.length}>Upload</button>
+          {verified ? (
+            <button className="button solid" disabled={busy || !files.length}>Upload</button>
+          ) : (
+            <button className="button solid" disabled={checking || !code.trim()}>
+              {checking ? "Checking…" : "Verify code"}
+            </button>
+          )}
         </div>
       </form>
     </dialog>

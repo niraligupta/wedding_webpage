@@ -212,6 +212,7 @@ dialog::backdrop { background: rgb(45 5 27 / .78); }
 .drop { margin-top: 8px; padding: 30px 16px; border: 2px dashed var(--rani); border-radius: 14px; background: var(--blush); display: grid; text-align: center; cursor: pointer; }
 .drop b { font-size: 1.25rem; color: var(--rani); }
 .drop span { font-weight: 400; }
+.file-input:disabled + .drop { opacity: .55; cursor: not-allowed; }
 .file-input:focus-visible + .drop { outline: 3px solid var(--plum); outline-offset: 3px; }
 .ok { color: #12603a; font-weight: 600; }
 .err { color: #882835; font-weight: 600; }
