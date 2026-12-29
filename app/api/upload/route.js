@@ -1,4 +1,4 @@
-import { MAX_UPLOAD } from "@/lib/wedding";
+import { functions, MAX_UPLOAD } from "@/lib/wedding";
 import { createUpload, foldersOf, isConfigured } from "@/lib/drive";
 
 import { MEDIA_TYPES, MAX_FILE_BYTES } from "@/lib/media";
@@ -26,6 +26,12 @@ export async function POST(request) {
   }
   const prefix = code + "_" + guestName.replace(/ +/g, "-") + "_";
   if (body.verifyOnly === true) return Response.json({ verified: true });
+
+  const ceremony = functions.find(f => f.id === body.function);
+  if (!ceremony) return fail("Choose a valid function.", 400);
+  if (!(Date.now() >= ceremony.opensAt)) {
+    return fail(`${ceremony.name} uploads open on ${ceremony.uploadDate} at midnight IST.`, 403);
+  }
 
   const files = body?.files;
   if (!Array.isArray(files) || files.length < 1 || files.length > MAX_UPLOAD) {

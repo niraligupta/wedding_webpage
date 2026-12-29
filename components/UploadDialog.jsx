@@ -20,6 +20,17 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
   const dialog = useRef(null);
   const input = useRef(null);
   const [fn, setFn] = useState(initial);
+  const [now, setNow] = useState(Date.now);
+  const selected = functions.find(f => f.id === fn);
+  const open = now >= selected.opensAt;
+  const anyOpen = functions.some(f => now >= f.opensAt);
+
+  useEffect(() => {
+    const next = Math.min(...functions.map(f => f.opensAt).filter(t => t > now));
+    if (!Number.isFinite(next)) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(next - Date.now(), 86400000));
+    return () => clearTimeout(timer);
+  }, [now]);
   const [files, setFiles] = useState([]);
   const [code, setCode] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -81,7 +92,7 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
 
   async function upload(event) {
     event.preventDefault();
-    if (!verified || !files.length || busy) return;
+    if (!verified || !open || !files.length || busy) return;
     setError("");
     setProgress(0);
     const failed = [];
@@ -171,9 +182,14 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
         )}
 
         <label htmlFor="upload-function">Which function are these from?</label>
-        <select id="upload-function" value={fn} disabled={!verified || busy} onChange={(e) => setFn(e.target.value)}>
-          {functions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+        <select id="upload-function" value={fn} disabled={!verified || !anyOpen || busy} onChange={(e) => setFn(e.target.value)}>
+          {functions.map((f) => (
+            <option key={f.id} value={f.id} disabled={now < f.opensAt}>
+              {f.name}{now < f.opensAt ? ` (opens ${f.day} ${f.month})` : ""}
+            </option>
+          ))}
         </select>
+        {!open && <p role="status">{selected.name} uploads open on {selected.uploadDate} at midnight IST.</p>}
 
         <input
           ref={input}
@@ -182,7 +198,7 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
           type="file"
           accept={Object.keys(MEDIA_TYPES).map((ext) => `.${ext}`).join(",")}
           multiple
-          disabled={!verified || busy}
+          disabled={!verified || !open || busy}
           onChange={(e) => pick(e.target.files)}
         />
         <label htmlFor="upload-files" className="drop">
@@ -204,7 +220,7 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
         <div className="actions">
           <button type="button" className="button" disabled={busy} onClick={() => dialog.current.close()}>Close</button>
           {verified ? (
-            <button className="button solid" disabled={busy || !files.length}>Upload</button>
+            <button className="button solid" disabled={!open || busy || !files.length}>Upload</button>
           ) : (
             <button className="button solid" disabled={checking || !canVerify}>
               {checking ? "Checking…" : "Verify code"}
