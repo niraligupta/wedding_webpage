@@ -14,11 +14,17 @@ export async function POST(request) {
   if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) return fail("Upload from the wedding website only.", 403);
 
   const body = await request.json().catch(() => null);
-  const code = process.env.GUEST_UPLOAD_CODE?.trim();
-  if (!code) return fail("Uploads are unavailable until the family sets an upload code.", 503);
-  if (typeof body?.code !== "string" || body.code.trim() !== code) {
+  const codes = (process.env.GUEST_UPLOAD_CODE || "").split(",").map(c => c.trim()).filter(Boolean);
+  if (!codes.length) return fail("Uploads are unavailable until the family sets an upload code.", 503);
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
+  if (!/^[A-Za-z0-9-]+$/.test(code) || !codes.includes(code)) {
     return fail("Incorrect upload code. Please try again.", 401);
   }
+  const guestName = typeof body.guestName === "string" ? body.guestName.trim().normalize("NFC") : "";
+  if (guestName.length > 60 || !/\p{L}/u.test(guestName) || !/^[\p{L}\p{M}\p{N} .'’-]+$/u.test(guestName)) {
+    return fail("Enter a name with at least one letter and up to 60 characters. Avoid special symbols.", 400);
+  }
+  const prefix = code + "_" + guestName.replace(/ +/g, "-") + "_";
   if (body.verifyOnly === true) return Response.json({ verified: true });
 
   const files = body?.files;
@@ -49,7 +55,7 @@ export async function POST(request) {
       const name = files[i].name.replace(/[\\/\x00-\x1f]/g, "_").slice(-150);
       for (let j = body.backup === true ? 1 : 0; j < folders.length; j++) {
         try {
-          urls[i] = await createUpload(folders[j], { ...files[i], name }, origin);
+          urls[i] = await createUpload(folders[j], { ...files[i], name: prefix + name }, origin);
           if (urls[i]) {
             canRetry[i] = j + 1 < folders.length;
             break;

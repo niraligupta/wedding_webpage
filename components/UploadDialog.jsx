@@ -22,6 +22,8 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
   const [fn, setFn] = useState(initial);
   const [files, setFiles] = useState([]);
   const [code, setCode] = useState("");
+  const [guestName, setGuestName] = useState("");
+  const canVerify = Boolean(code.trim() && guestName.trim());
   const [verified, setVerified] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
@@ -58,14 +60,14 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
 
   async function verify(event) {
     event.preventDefault();
-    if (checking || !code.trim()) return;
+    if (checking || !canVerify) return;
     setChecking(true);
     setError("");
     try {
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, verifyOnly: true }),
+        body: JSON.stringify({ code, guestName, verifyOnly: true }),
       });
       const data = await res.json();
       if (res.ok && data.verified === true) setVerified(true);
@@ -91,6 +93,7 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
           function: fn,
           backup,
           code,
+          guestName,
           files: batch.map((f) => ({ name: f.name, type: typeOf(f), size: f.size })),
         }),
       });
@@ -160,6 +163,10 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
             <input id="upload-code" type="password" placeholder="Enter the code shared by the family"
               value={code} readOnly={checking} autoComplete="off" required
               onChange={(e) => { setCode(e.target.value); setError(""); }} />
+            <label htmlFor="guest-name">Enter your name</label>
+            <input id="guest-name" type="text" autoComplete="name" maxLength={60} required
+              value={guestName} readOnly={checking}
+              onChange={(e) => { setGuestName(e.target.value); setError(""); }} />
           </>
         )}
 
@@ -199,7 +206,7 @@ export default function UploadDialog({ initial, onClose, onUploaded }) {
           {verified ? (
             <button className="button solid" disabled={busy || !files.length}>Upload</button>
           ) : (
-            <button className="button solid" disabled={checking || !code.trim()}>
+            <button className="button solid" disabled={checking || !canVerify}>
               {checking ? "Checking…" : "Verify code"}
             </button>
           )}
